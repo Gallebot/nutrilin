@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Editar{% endblock %}
+{% block body %}
+<section class="card narrow wide">
+  <h1>Editar registro</h1>
+  <p class="muted">{{ e.kind|capitalize }} · origen {{ e.source }}{% if e.ai_model %} · {{ e.ai_model }}{% endif %} · versión {{ e.revision }}</p>
+  {% if e.photo_id %}<img class="preview" src="{{ url_for('views.photo', photo_id=e.photo_id) }}" alt="Foto de la comida">{% endif %}
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <div class="cols">
+      <label>Nombre <input name="title" value="{{ e.title }}" maxlength="120" required></label>
+      {% if e.kind == 'agua' %}
+        <label>Mililitros <input name="water_ml" type="number" min="1" max="5000" value="{{ e.water_ml }}" required></label>
+      {% else %}
+        <label>kcal <input name="kcal" type="number" min="0" max="10000" value="{{ e.kcal }}" required></label>
+      {% endif %}
+      {% if e.kind == 'alcohol' %}<label>Bebidas <input name="drinks" type="number" step="0.5" min="0.5" max="50" value="{{ e.drinks }}" required></label>{% endif %}
+      {% if e.kind == 'comida' %}<label>Momento <select name="meal">{% for m, label in MEAL_LABELS.items() %}<option value="{{ m }}" {% if m == e.meal %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>{% endif %}
+      <label>Fecha <input type="date" name="date" value="{{ e.date }}" required></label>
+      <label>Hora <input type="time" name="time" value="{{ e.time }}" required></label>
+    </div>
+    <label>Descripción <textarea name="description" rows="2" maxlength="500">{{ e.description or '' }}</textarea></label>
+    <div class="actions">
+      <button class="btn primary">Guardar cambios</button>
+      <a class="btn" href="{{ url_for('views.today_view', fecha=e.date) }}">Cancelar</a>
+      <button class="btn danger" name="action" value="delete" data-confirm="¿Eliminar este registro? También se quitará de Apple Salud en la próxima sincronización.">Eliminar</button>
+    </div>
+  </form>
+  {% if e['items'] %}
+  <h2>Desglose estimado</h2>
+  <table><tbody>{% for i in e['items'] %}<tr><td>{{ i.name }}</td><td class="muted">{{ i.portion or '' }}</td><td class="r num">{{ kcal(i.kcal) }} kcal</td></tr>{% endfor %}</tbody></table>
+  {% endif %}
+</section>
+{% endblock %}

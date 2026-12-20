@@ -1,0 +1,16 @@
+.DS_Store
+*.xcuserstate
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+.build/
+DerivedData/
+__pycache__/
+.pytest_cache/
+pytest-cache-files-*/
+.venv/
+data/
+.env
+*.db
+*.db-shm
+*.db-wal
+graphify-out/

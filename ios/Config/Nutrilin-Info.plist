@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>BGTaskSchedulerPermittedIdentifiers</key>
+    <array><string>$(PRODUCT_BUNDLE_IDENTIFIER).sync</string></array>
+    <key>UIBackgroundModes</key>
+    <array><string>fetch</string></array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.gallebot.nutrilin</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>nutrilin</string>
+			</array>
+		</dict>
+	</array>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Nutrilin lee tus pasos, calorías activas y en reposo, ejercicio, sueño, frecuencia cardiaca en reposo y peso para mostrarlos junto a lo que comes.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Nutrilin guarda en Salud las calorías, macros, bebidas alcohólicas, agua y peso que registras.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Nutrilin usa la cámara para fotografiar tu comida y estimar sus calorías.</string>
+</dict>
+</plist>

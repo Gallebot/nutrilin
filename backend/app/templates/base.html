@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Hoy{% endblock %} · Nutrilin</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if session.get('user') %}
+<header class="top">
+  <a class="brand" href="{{ url_for('views.today_view') }}">Nutrilin</a>
+  <nav>
+    {% set nav = [('views.today_view','Hoy'),('views.summary','Resúmenes'),('views.health','Salud'),('views.assistant','Asistente'),('views.export','Exportar CSV')] %}
+    {% for ep, label in nav if ep != 'views.export' or not config.DEMO_MODE %}<a href="{{ url_for(ep) }}" {% if request.endpoint == ep %}class="on" aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+  <form class="who" method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf" value="{{ csrf_token }}"><button class="link">Salir</button></form>
+</header>
+{% endif %}
+<main>
+  {% if config.DEMO_MODE %}
+  <div class="flash warn">Demo con datos ficticios; se reinicia periódicamente. Usa solo ejemplos ficticios. Los registros y las conversaciones son públicos.</div>
+  {% endif %}
+  {% for cat, msg in get_flashed_messages(with_categories=true) %}<div class="flash {{ cat }}" role="alert">{{ msg }}</div>{% endfor %}
+  {% block body %}{% endblock %}
+</main>
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Acceso{% endblock %}
+{% block body %}
+<section class="card narrow">
+  <h1>Nutrilin</h1>
+  {% if config.DEMO_MODE %}
+  <p>Usuario de demo <code>{{ config.DEMO_USERNAME }}</code> · Contraseña <code>{{ config.DEMO_PASSWORD }}</code></p>
+  {% else %}
+  <p class="muted">{% if shared %}Usa la misma contraseña de Organizador.{% else %}Contraseña local de Nutrilin.{% endif %}</p>
+  {% endif %}
+  {% if not configured %}<div class="flash error">No se encontró la contraseña. {% if shared %}Revisa que la base de Organizador esté montada en el contenedor.{% else %}En el servidor ejecuta <code>python manage.py set-password</code>.{% endif %}</div>{% endif %}
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    {% if config.DEMO_MODE %}
+    <label>Usuario <input name="username" autocomplete="username" autofocus required></label>
+    {% endif %}
+    <label>Contraseña <input type="password" name="password" autocomplete="current-password" {% if not config.DEMO_MODE %}autofocus{% endif %} required></label>
+    <button class="btn primary">Entrar</button>
+  </form>
+</section>
+{% endblock %}

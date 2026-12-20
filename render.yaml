@@ -1,0 +1,12 @@
+services:
+  - type: web
+    runtime: docker
+    plan: free
+    name: nutrilin-demo
+    dockerfilePath: ./deploy/demo/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: DEMO_MODE
+        value: "1"

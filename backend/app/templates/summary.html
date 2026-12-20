@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Resumen {{ data.label }}{% endblock %}
+{% block body %}
+{% set t = data.totals %}{% set h = data.health %}{% set a = data.averages %}
+<div class="head">
+  <h1>Resumen · {{ data.label }}</h1>
+  <div class="monthnav">
+    <div class="seg" role="tablist">
+      {% for p, label in [('day','Día'),('week','Semana'),('month','Mes'),('year','Año')] %}
+        <a href="{{ url_for('views.summary', periodo=p, fecha=data.date) }}" {% if p == period %}class="on" aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+    </div>
+    <a class="btn small" href="{{ url_for('views.summary', periodo=period, fecha=data.prev) }}">‹</a>
+    <a class="btn small" href="{{ url_for('views.summary', periodo=period) }}">Actual</a>
+    <a class="btn small" href="{{ url_for('views.summary', periodo=period, fecha=data.next) }}">›</a>
+  </div>
+</div>
+
+<div class="kpis">
+  <div class="kpi hero"><span>Total consumido</span><b>{{ kcal(t.kcal) }}</b> kcal<small>{{ data.logged_days }} de {{ data.days_in_period }} días con comidas registradas</small></div>
+  {% if period != 'day' %}<div class="kpi"><span>Promedio por día registrado</span><b>{{ kcal(a.kcal) if a.kcal else '—' }}</b>{% if a.kcal %} kcal{% endif %}</div>{% endif %}
+  <div class="kpi"><span>Alcohol</span><b>{{ t.drinks|string|replace('.0','') }}</b> bebidas<small>{{ data.alcohol_days }} día{{ '' if data.alcohol_days == 1 else 's' }} con consumo · {{ kcal(t.alcohol_kcal) }} kcal</small></div>
+  <div class="kpi"><span>Balance promedio</span><b>{% if a.balance_kcal is not none %}{{ '+' if a.balance_kcal > 0 else '' }}{{ kcal(a.balance_kcal) }}{% else %}—{% endif %}</b><small>consumidas − gastadas (días con ambos datos)</small></div>
+  <div class="kpi"><span>Sueño promedio</span><b>{% if h.sleep_min %}{{ h.sleep_min // 60 }} h {{ '%02d'|format(h.sleep_min % 60) }}{% else %}—{% endif %}</b><small>{% if h.steps %}{{ kcal(h.steps) }} pasos/día{% endif %}</small></div>
+  <div class="kpi"><span>Peso</span><b>{{ h.weight_kg or '—' }}</b>{% if h.weight_kg %} kg{% endif %}
+    <small>{% if h.weight_change_kg is not none %}{{ '+' if h.weight_change_kg > 0 else '' }}{{ h.weight_change_kg }} kg en el periodo{% endif %}</small></div>
+</div>
+
+{% if period != 'day' %}
+<div class="grid2">
+  <section class="card"><h2>kcal por {{ 'mes' if period == 'year' else 'día' }}</h2><div class="chartbox"><canvas id="kcalChart" role="img" aria-label="kcal de comida y alcohol por {{ 'mes' if period == 'year' else 'día' }}"></canvas></div></section>
+  <section class="card"><h2>Bebidas alcohólicas</h2><div class="chartbox"><canvas id="drinkChart" role="img" aria-label="bebidas alcohólicas por periodo"></canvas></div></section>
+  <section class="card"><h2>Sueño (horas)</h2><div class="chartbox"><canvas id="sleepChart" role="img" aria-label="horas de sueño"></canvas></div></section>
+  <section class="card"><h2>Pasos</h2><div class="chartbox"><canvas id="stepsChart" role="img" aria-label="pasos"></canvas></div></section>
+  <section class="card"><h2>Peso (kg)</h2><div class="chartbox"><canvas id="weightChart" role="img" aria-label="peso"></canvas></div></section>
+  <section class="card"><h2>kcal por momento del día</h2><div class="chartbox"><canvas id="mealChart" role="img" aria-label="kcal por momento del día"></canvas></div></section>
+</div>
+{% endif %}
+
+<div class="grid2">
+  <section class="card">
+    <h2>Lo que más comiste</h2>
+    {% if data.top_foods %}<table><tbody>{% for f in data.top_foods %}<tr><td>{{ f.title }}</td><td class="r num">{{ f.times }}×</td><td class="r num muted">~{{ kcal(f.kcal_avg) }} kcal</td></tr>{% endfor %}</tbody></table>
+    {% else %}<p class="muted">Sin registros en el periodo.</p>{% endif %}
+  </section>
+  <section class="card">
+    <h2>Alcohol</h2>
+    {% if data.drinks_by_type %}
+      <table><tbody>{% for d in data.drinks_by_type %}<tr><td>{{ d.title }}</td><td class="r num">{{ d.drinks|string|replace('.0','') }}</td></tr>{% endfor %}</tbody></table>
+      <p class="muted small">Días con consumo: {% for d in data.alcohol_dates %}<a href="{{ url_for('views.today_view', fecha=d) }}">{{ d[8:] }}/{{ d[5:7] }}</a>{{ ', ' if not loop.last }}{% endfor %}</p>
+    {% else %}<p class="muted">Sin bebidas alcohólicas en el periodo.</p>{% endif %}
+  </section>
+</div>
+
+{% if period != 'day' %}
+<details class="card"><summary>Ver datos en tabla</summary>
+  <div class="scroll"><table>
+    <thead><tr><th>{{ 'Mes' if period == 'year' else 'Día' }}</th><th class="r">kcal</th><th class="r">Bebidas</th><th class="r">Agua ml</th><th class="r">Pasos</th><th class="r">Activas</th><th class="r">Sueño</th><th class="r">Peso</th></tr></thead>
+    <tbody>{% for p in data.series %}<tr>
+      <td>{% if period == 'year' %}{{ p.label }}{% else %}<a href="{{ url_for('views.today_view', fecha=p.date) }}">{{ p.label }}</a>{% endif %}</td>
+      <td class="r num">{{ kcal(p.kcal) }}</td><td class="r num">{{ p.drinks|string|replace('.0','') }}</td><td class="r num">{{ p.water_ml }}</td>
+      <td class="r num">{{ kcal(p.steps) if p.steps is not none else '—' }}</td><td class="r num">{{ kcal(p.active_kcal) if p.active_kcal is not none else '—' }}</td>
+      <td class="r num">{% if p.sleep_min %}{{ p.sleep_min // 60 }}:{{ '%02d'|format(p.sleep_min % 60) }}{% else %}—{% endif %}</td>
+      <td class="r num">{{ p.weight_kg or '—' }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</details>
+<script type="application/json" id="chart-data">{{ chart_json|safe }}</script>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if period != 'day' %}<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script><script src="{{ url_for('static', filename='charts.js') }}"></script>{% endif %}{% endblock %}

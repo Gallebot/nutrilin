@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Asistente{% endblock %}
+{% block body %}
+<section class="card narrow wide">
+  <div class="head"><h1>Asistente</h1>
+    {% if messages %}<form method="post" class="inline"><input type="hidden" name="csrf" value="{{ csrf_token }}"><button class="btn small" name="action" value="clear">Borrar conversación</button></form>{% endif %}</div>
+  <p class="muted">Pregunta en lenguaje sencillo sobre lo que registraste: «¿Qué tanto comí hoy?», «¿Cuántos días tomé este mes?», «¿Cómo dormí esta semana?». {% if model == 'simulado' and config.DEMO_MODE %}IA simulada con datos de la demo.{% else %}Modelo: {{ model }} · hoy: {{ usage.requests }} consultas a Gemini.{% endif %}</p>
+  {% if not ai_ready %}<div class="flash warn">No hay clave de Gemini configurada en el servidor.</div>{% endif %}
+  <div class="chat">
+    {% for m in messages %}<div class="msg {{ m.role }}">{{ m.text }}</div>{% endfor %}
+  </div>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <label>Pregunta <input name="question" maxlength="500" required autofocus placeholder="¿Qué tanto comí hoy?"></label>
+    <button class="btn primary">Preguntar</button>
+  </form>
+  {% if model != 'simulado' or not config.DEMO_MODE %}<p class="muted small">Solo se envía a Gemini un resumen de tus registros (títulos, kcal, bebidas y promedios de Salud), nunca fotos ni contraseñas.</p>{% endif %}
+</section>
+{% endblock %}

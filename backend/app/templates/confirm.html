@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Confirmar{% endblock %}
+{% block body %}
+<section class="card narrow wide">
+  <h1>Revisa la estimación</h1>
+  {% if p.question %}<div class="flash warn">{{ p.question }}</div>{% endif %}
+  <p class="muted">Confianza: <span class="tag {{ p.confidence }}">{{ p.confidence }}</span>{% if p.ai_model %} · {{ p.ai_model }}{% else %} · tabla local de bebidas{% endif %}</p>
+  {% if p.photo_id %}<img class="preview" src="{{ url_for('views.photo', photo_id=p.photo_id) }}" alt="Foto de la comida">{% endif %}
+  {% if p['items'] %}
+  <table>
+    <thead><tr><th>Alimento</th><th>Porción</th><th class="r">kcal</th></tr></thead>
+    <tbody>{% for i in p['items'] %}<tr><td>{{ i.name }}</td><td class="muted">{{ i.portion or '' }}</td><td class="r num">{{ kcal(i.kcal) }}</td></tr>{% endfor %}</tbody>
+    <tfoot><tr class="total"><td colspan="2">Total estimado</td><td class="r num">{{ kcal(p.kcal) }}</td></tr></tfoot>
+  </table>
+  {% endif %}
+  <form method="post" action="{{ url_for('views.save') }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    {% for k in ('uid','kind','date','photo_id','protein_g','carbs_g','fat_g','confidence','ai_model','source','description') %}
+      <input type="hidden" name="{{ k }}" value="{{ p[k] if p[k] is not none else '' }}">{% endfor %}
+    <input type="hidden" name="items" value="{{ items_json }}">
+    <div class="cols">
+      <label>Nombre <input name="title" value="{{ p.title }}" maxlength="120" required></label>
+      <label>kcal <input name="kcal" type="number" min="0" max="10000" value="{{ p.kcal }}" required></label>
+      {% if p.kind == 'alcohol' %}
+        <label>Bebidas <input name="drinks" type="number" step="0.5" min="0.5" max="50" value="{{ p.drinks }}" required></label>
+      {% else %}
+        <label>Momento <select name="meal">{% for m, label in MEAL_LABELS.items() %}<option value="{{ m }}" {% if m == p.meal %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+      {% endif %}
+      <label>Hora <input type="time" name="time" value="{{ p.time }}" required></label>
+    </div>
+    <div class="actions"><button class="btn primary">Guardar</button><a class="btn" href="{{ url_for('views.today_view', fecha=p.date) }}">Descartar</a></div>
+  </form>
+  <p class="muted small">Si corriges las kcal, el desglose se conserva como referencia. {% if config.DEMO_MODE %}Las fotos se borran al reiniciar la demo.{% else %}La foto se borra del servidor en 24 horas.{% endif %}</p>
+</section>
+{% endblock %}

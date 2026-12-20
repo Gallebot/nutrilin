@@ -1,0 +1,14 @@
+**
+!backend/
+!backend/requirements.txt
+!backend/manage.py
+!backend/app/
+!backend/app/*.py
+!backend/app/templates/
+!backend/app/templates/*.html
+!backend/app/static/
+!backend/app/static/*.css
+!backend/app/static/*.js
+!backend/app/static/vendor/
+!backend/app/static/vendor/chart.umd.js
+!backend/app/static/vendor/Chart.js.LICENSE.md

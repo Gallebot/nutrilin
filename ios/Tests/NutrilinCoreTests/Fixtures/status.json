@@ -1,0 +1,43 @@
+{
+  "ai_configured": false,
+  "ai_usage_today": {
+    "output_tokens": 0,
+    "prompt_tokens": 0,
+    "requests": 0
+  },
+  "api_version": 1,
+  "chat_model": "gemini-3.5-flash-lite",
+  "estimate_model": "gemini-3.5-flash",
+  "meal_schedule": {
+    "fallback": "colacion",
+    "windows": [
+      {
+        "end_hour": 11,
+        "label": "Desayuno",
+        "meal": "desayuno",
+        "start_hour": 5
+      },
+      {
+        "end_hour": 13,
+        "label": "Almuerzo",
+        "meal": "almuerzo",
+        "start_hour": 11
+      },
+      {
+        "end_hour": 18,
+        "label": "Comida",
+        "meal": "comida",
+        "start_hour": 13
+      },
+      {
+        "end_hour": 24,
+        "label": "Cena",
+        "meal": "cena",
+        "start_hour": 18
+      }
+    ]
+  },
+  "photo_hours": 24,
+  "timezone": "America/Mexico_City",
+  "today": "2026-09-29"
+}

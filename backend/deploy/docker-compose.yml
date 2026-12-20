@@ -1,0 +1,32 @@
+# Uso (en el servidor, dentro de esta carpeta):  docker compose up -d --build
+# Publicación privada con HTTPS:  sudo tailscale serve --bg --https=8443 http://127.0.0.1:8420
+# Nombre propio: Organizador también vive en una carpeta deploy/ y compartirían el proyecto "deploy".
+name: nutrilin
+services:
+  nutrilin:
+    build: ..
+    image: nutrilin:latest
+    container_name: nutrilin
+    restart: unless-stopped
+    user: "1000:1000"
+    environment:
+      NUTRILIN_COOKIE_SECURE: "${NUTRILIN_COOKIE_SECURE:-1}"
+      NUTRILIN_TZ: "${NUTRILIN_TZ:-America/Mexico_City}"
+      NUTRILIN_PHOTO_HOURS: "${NUTRILIN_PHOTO_HOURS:-24}"
+      NUTRILIN_ORGANIZADOR_DB: /organizador/organizador.db
+      NUTRILIN_ORGANIZADOR_DATA_DIR: /organizador
+      GEMINI_MODEL: "${GEMINI_MODEL:-gemini-3.6-flash}"
+      GEMINI_FALLBACK_MODEL: "${GEMINI_FALLBACK_MODEL:-gemini-3.5-flash-lite}"
+      GEMINI_CHAT_MODEL: "${GEMINI_CHAT_MODEL:-gemini-3.5-flash-lite}"
+      # Vacío = usar /organizador/gemini_api_key (la clave de Organizador).
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+    volumes:
+      - ${NUTRILIN_DATA:-/home/deploy/nutrilin-data}:/data
+      # Datos de Organizador en SOLO LECTURA: contraseña compartida y clave de Gemini.
+      - ${ORGANIZADOR_DATA:-/home/deploy/organizador-data}:/organizador:ro
+    ports:
+      - "${NUTRILIN_BIND:-127.0.0.1}:8420:8420"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

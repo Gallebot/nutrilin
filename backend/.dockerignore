@@ -1,0 +1,10 @@
+.venv
+.env
+data
+tests
+deploy
+tools
+__pycache__
+.pytest_cache
+pytest-cache-files-*
+*.pyc

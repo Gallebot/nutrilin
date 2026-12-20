@@ -1,0 +1,13 @@
+{% macro entry_row(e) -%}
+<li class="entry">
+  <span class="time num">{{ e.time }}</span>
+  <span class="what">
+    <a href="{{ url_for('views.edit', uid=e.uid) }}">{{ e.title }}</a>
+    {% if e.kind == 'alcohol' %}<span class="tag alcohol">{{ e.drinks|round(1)|string|replace('.0','') }} bebida{{ '' if e.drinks == 1 else 's' }}</span>{% endif %}
+    {% if e.kind == 'agua' %}<span class="tag agua">{{ e.water_ml }} ml</span>{% endif %}
+    {% if e.confidence == 'baja' %}<span class="tag warn" title="Estimación con poca confianza">revisar</span>{% endif %}
+    {% if e.photo_id %}<a class="tag" href="{{ url_for('views.photo', photo_id=e.photo_id) }}" target="_blank" rel="noopener">foto</a>{% endif %}
+  </span>
+  <span class="num r">{% if e.kind != 'agua' %}{{ kcal(e.kcal) }} kcal{% endif %}</span>
+</li>
+{%- endmacro %}

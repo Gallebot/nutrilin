@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import entry_row with context %}
+{% block title %}{{ 'Hoy' if day == today else data.label }}{% endblock %}
+{% block body %}
+{% set t = data.totals %}{% set h = data.health %}
+<div class="head">
+  <h1>{{ 'Hoy' if day == today else data.label }}</h1>
+  <div class="monthnav">
+    <a class="btn small" href="{{ url_for('views.today_view', fecha=data.prev) }}" aria-label="Día anterior">‹ Anterior</a>
+    {% if day != today %}<a class="btn small" href="{{ url_for('views.today_view') }}">Hoy</a>{% endif %}
+    <a class="btn small" href="{{ url_for('views.today_view', fecha=data.next) }}" aria-label="Día siguiente">Siguiente ›</a>
+  </div>
+</div>
+
+<div class="kpis">
+  <div class="kpi hero"><span>Consumidas</span><b>{{ kcal(t.kcal) }}</b> kcal
+    <small>Comida {{ kcal(t.food_kcal) }}{% if t.alcohol_kcal %} · alcohol {{ kcal(t.alcohol_kcal) }}{% endif %}</small></div>
+  <div class="kpi"><span>Gastadas (Salud)</span><b>{{ kcal(h.burned_kcal) if h.burned_kcal else '—' }}</b>{% if h.burned_kcal %} kcal{% endif %}
+    <small>{% if h.active_kcal is not none %}Activas {{ kcal(h.active_kcal) }} · reposo {{ kcal(h.basal_kcal) }}{% else %}Sin datos del iPhone{% endif %}</small></div>
+  <div class="kpi"><span>Balance</span><b>{% if h.balance_kcal is not none %}{{ '+' if h.balance_kcal > 0 else '' }}{{ kcal(h.balance_kcal) }}{% else %}—{% endif %}</b>
+    <small>consumidas − gastadas</small></div>
+  <div class="kpi"><span>Alcohol</span><b>{{ t.drinks|string|replace('.0','') }}</b> bebidas<small>{{ kcal(t.alcohol_kcal) }} kcal</small></div>
+  <div class="kpi"><span>Agua</span><b>{{ t.water_ml }}</b> ml</div>
+  <div class="kpi"><span>Sueño</span><b>{% if h.sleep_min %}{{ h.sleep_min // 60 }} h {{ '%02d'|format(h.sleep_min % 60) }}{% else %}—{% endif %}</b>
+    <small>{% if h.steps is not none %}{{ kcal(h.steps) }} pasos{% endif %}{% if h.weight_kg %} · {{ h.weight_kg }} kg{% endif %}</small></div>
+</div>
+
+<div class="grid2">
+  <section class="card">
+    <h2>Registrar</h2>
+    {% if not ai_ready %}<div class="flash warn">No hay clave de Gemini en el servidor: solo funcionan bebidas conocidas, agua y registros frecuentes.</div>{% endif %}
+    <form method="post" action="{{ url_for('views.estimate') }}" enctype="multipart/form-data">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <input type="hidden" name="date" value="{{ day.isoformat() }}">
+      <label>¿Qué comiste o tomaste?
+        <textarea name="text" rows="2" maxlength="500" placeholder="3 tacos de pastor con piña y un agua de horchata · 2 cervezas"></textarea></label>
+      <label>Foto (opcional) <input type="file" name="photo" accept="image/jpeg,image/png,image/webp,image/heic"></label>
+      <div class="cols">
+        <label>Momento
+          <select name="meal">{% for m, label in MEAL_LABELS.items() %}<option value="{{ m }}" {% if m == default_meal %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <label>Tipo
+          <select name="kind"><option value="">Detectar</option><option value="comida">Comida</option><option value="alcohol">Bebida alcohólica</option></select></label>
+        <label>Hora <input type="time" name="time" value="{{ now_hhmm }}"></label>
+      </div>
+      <button class="btn primary">Estimar calorías</button>
+      <span class="muted small">Revisarás la estimación antes de guardarla.</span>
+    </form>
+    <hr>
+    <form method="post" action="{{ url_for('views.quick') }}" class="inline-form">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}"><input type="hidden" name="date" value="{{ day.isoformat() }}">
+      <span class="muted">Agua:</span>
+      <button class="btn small" name="water_ml" value="250">+ 250 ml</button>
+      <button class="btn small" name="water_ml" value="500">+ 500 ml</button>
+      <button class="btn small" name="water_ml" value="1000">+ 1 L</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Registros del día</h2>
+    {% if not data.entries %}<p class="muted">Aún no hay registros.</p>{% endif %}
+    {% for m, rows in groups.items() if rows %}
+      <h3>{{ MEAL_LABELS[m] }} <span class="muted num">{{ kcal(rows|sum(attribute='kcal')) }} kcal</span></h3>
+      <ul class="list">{% for e in rows %}{{ entry_row(e) }}{% endfor %}</ul>
+    {% endfor %}
+    {% if others %}<h3>Bebidas y agua</h3><ul class="list">{% for e in others %}{{ entry_row(e) }}{% endfor %}</ul>{% endif %}
+  </section>
+</div>
+
+{% if frequent %}
+<section class="card">
+  <h2>Frecuentes <span class="muted small">(sin gastar consultas a Gemini)</span></h2>
+  <div class="chips">
+  {% for f in frequent %}
+    <form method="post" action="{{ url_for('views.quick') }}" class="inline">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}"><input type="hidden" name="date" value="{{ day.isoformat() }}">
+      <input type="hidden" name="title" value="{{ f.title }}"><input type="hidden" name="kind" value="{{ f.kind }}">
+      <button class="chip" title="Registrado {{ f.times }} veces">{{ f.title }} · {{ kcal(f.kcal) }} kcal</button>
+    </form>
+  {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

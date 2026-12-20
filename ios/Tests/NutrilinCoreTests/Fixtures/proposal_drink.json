@@ -1,0 +1,23 @@
+{
+  "ai_model": null,
+  "carbs_g": null,
+  "confidence": "alta",
+  "description": "2 mojitos",
+  "drinks": 2.0,
+  "fat_g": null,
+  "items": [
+    {
+      "kcal": 440,
+      "name": "Mojito",
+      "portion": "2 porción(es)"
+    }
+  ],
+  "kcal": 440,
+  "kind": "alcohol",
+  "meal": null,
+  "photo_id": null,
+  "protein_g": null,
+  "question": "",
+  "source": "texto",
+  "title": "Mojito"
+}

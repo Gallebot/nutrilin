@@ -1,0 +1,182 @@
+{
+  "alcohol_dates": [
+    "2026-09-28"
+  ],
+  "alcohol_days": 1,
+  "averages": {
+    "balance_kcal": -1250,
+    "drinks_per_week": 14.0,
+    "kcal": 950,
+    "water_ml": 500
+  },
+  "by_meal": {
+    "almuerzo": 0,
+    "cena": 0,
+    "colacion": 0,
+    "comida": 0,
+    "desayuno": 650
+  },
+  "date": "2026-09-28",
+  "days_in_period": 1,
+  "drinks_by_type": [
+    {
+      "drinks": 2.0,
+      "title": "Cerveza"
+    }
+  ],
+  "end": "2026-09-28",
+  "entries": [
+    {
+      "ai_model": null,
+      "carbs_g": 70.0,
+      "change_seq": 1,
+      "confidence": null,
+      "created_at": "2026-09-29 14:24:20",
+      "date": "2026-09-28",
+      "deleted": false,
+      "description": null,
+      "drinks": null,
+      "fat_g": 30.0,
+      "items": [
+        {
+          "carbs_g": null,
+          "fat_g": null,
+          "kcal": 650,
+          "name": "Chilaquiles",
+          "portion": "1 plato",
+          "protein_g": null
+        }
+      ],
+      "kcal": 650,
+      "kind": "comida",
+      "meal": "desayuno",
+      "photo_id": null,
+      "protein_g": 22.0,
+      "revision": 1,
+      "source": "texto",
+      "time": "09:15",
+      "title": "Chilaquiles verdes",
+      "uid": "contrato-0001",
+      "updated_at": "2026-09-29 14:24:20",
+      "water_ml": null
+    },
+    {
+      "ai_model": null,
+      "carbs_g": null,
+      "change_seq": 3,
+      "confidence": null,
+      "created_at": "2026-09-29 14:24:20",
+      "date": "2026-09-28",
+      "deleted": false,
+      "description": null,
+      "drinks": null,
+      "fat_g": null,
+      "items": null,
+      "kcal": 0,
+      "kind": "agua",
+      "meal": null,
+      "photo_id": null,
+      "protein_g": null,
+      "revision": 1,
+      "source": "texto",
+      "time": "11:00",
+      "title": "Agua",
+      "uid": "contrato-0003",
+      "updated_at": "2026-09-29 14:24:20",
+      "water_ml": 500
+    },
+    {
+      "ai_model": null,
+      "carbs_g": null,
+      "change_seq": 2,
+      "confidence": null,
+      "created_at": "2026-09-29 14:24:20",
+      "date": "2026-09-28",
+      "deleted": false,
+      "description": null,
+      "drinks": 2.0,
+      "fat_g": null,
+      "items": null,
+      "kcal": 300,
+      "kind": "alcohol",
+      "meal": null,
+      "photo_id": null,
+      "protein_g": null,
+      "revision": 1,
+      "source": "texto",
+      "time": "20:00",
+      "title": "Cerveza",
+      "uid": "contrato-0002",
+      "updated_at": "2026-09-29 14:24:20",
+      "water_ml": null
+    }
+  ],
+  "health": {
+    "active_kcal": 500,
+    "awake_min": null,
+    "balance_kcal": -1250,
+    "basal_kcal": 1700,
+    "burned_kcal": 2200,
+    "exercise_min": null,
+    "resting_hr": null,
+    "sleep_core_min": null,
+    "sleep_deep_min": null,
+    "sleep_min": 420,
+    "sleep_rem_min": null,
+    "steps": 8000,
+    "weight_change_kg": null,
+    "weight_kg": 80.5
+  },
+  "label": "lun 28 sep 2026",
+  "logged_days": 1,
+  "next": "2026-09-29",
+  "period": "day",
+  "prev": "2026-09-27",
+  "series": [
+    {
+      "active_kcal": 500,
+      "alcohol_kcal": 300,
+      "awake_min": null,
+      "balance_kcal": -1250,
+      "basal_kcal": 1700,
+      "burned_kcal": 2200,
+      "carbs_g": 70.0,
+      "date": "2026-09-28",
+      "drinks": 2.0,
+      "exercise_min": null,
+      "fat_g": 30.0,
+      "food_kcal": 650,
+      "kcal": 950,
+      "label": "lun 28",
+      "logged": true,
+      "protein_g": 22.0,
+      "resting_hr": null,
+      "sleep_core_min": null,
+      "sleep_deep_min": null,
+      "sleep_min": 420,
+      "sleep_rem_min": null,
+      "steps": 8000,
+      "water_ml": 500,
+      "weight_kg": 80.5
+    }
+  ],
+  "start": "2026-09-28",
+  "top_foods": [
+    {
+      "kcal_avg": 650,
+      "times": 1,
+      "title": "Chilaquiles verdes"
+    }
+  ],
+  "totals": {
+    "alcohol_kcal": 300,
+    "carbs_g": 70.0,
+    "drinks": 2.0,
+    "entries": 3,
+    "fat_g": 30.0,
+    "food_kcal": 650,
+    "kcal": 950,
+    "protein_g": 22.0,
+    "water_ml": 500
+  }
+}
